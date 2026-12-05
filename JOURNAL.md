@@ -168,3 +168,109 @@ Deux cases sont comparables, et non une seule :
 **Conclusion :** hypothèse confirmée dans son sens (8ee9 plus rapide que 4f3c en tempéré), mais pas démontrée. À conditions comparables, **aucune différence de vitesse n'est établie entre domaines**, et l'écart observé en tempéré s'explique par l'usage, sans qu'il faille invoquer la cellule. Les cases sont trop petites et les protocoles trop différents pour conclure à une chimie différente. C'est cohérent avec C2 : le modèle garde une partie de son avance sur un domaine jamais vu. À l'oral, dire « pas d'indice net de chimie différente », pas « même chimie ».
 **Réponse des organisateurs (Raphael Le Lain, sam. 17 h 32) :** les trois domaines diffèrent par la **chimie, la capacité et le protocole d'essai** (la forme reste à confirmer). Notre résultat ne veut donc pas dire « même chimie ». Il dit qu'à température comparable, nos petits échantillons ne permettent pas de séparer leurs vitesses de vieillissement. Il confirme aussi que la charge à froid dégrade beaucoup l'état de santé (cohérent avec C3 et C8), et que la résistance interne monte en fin de vie, ce qui serait visible dans les données.
 **Question ouverte :** B7 (le modèle connaissant le domaine) dira si une information propre à la cellule échappe à nos features.
+
+---
+
+# Partie B — amélioration du LightGBM (Rayan)
+
+Méthode commune : chaque script importe `exploration/04_lgbm.py` et remplace **une** pièce avant la validation 5 plis. Référence : 2,984 (4f3c 2,86 | 8ee9 3,83 | ddb3 3,92).
+Prérequis ajouté : la garde `if __name__ == "__main__":` dans `04_lgbm.py`, sans laquelle chaque import relançait toute la validation.
+Installation sur Mac : `brew install libomp` (sinon `import lightgbm` échoue), et `scikit-learn` est nécessaire pour `LGBMRegressor`.
+
+## B9 — Quelle est l'ampleur du hasard ? (Rayan, sam. vers 17 h)
+
+**Ce qu'on fait :** `17_b_bruit_graine.py` relance la même recette en ne changeant que la graine aléatoire (`random_state`), qui pilote le tirage des lignes et des colonnes de chaque arbre (`subsample`, `colsample_bytree`).
+**Pourquoi :** sans connaître le bruit, on ne sait pas si un gain de 0,01 est une vraie amélioration.
+**Hypothèse (écrite avant) :** l'écart entre graines est de quelques centièmes.
+**Observation :** référence 2,984 (graine par défaut) | 3,008 (graine 1) | 3,000 (graine 2). Moyenne 2,997, écart max 0,024. ddb3 bouge de 3,92 à 4,14 : avec 10 batteries, un petit domaine est très sensible au hasard.
+**Conclusion :** un gain de moins de ~0,03 n'est pas une preuve. On juge une idée sur plusieurs graines quand le gain est faible.
+
+## B1 — Accélération (Rayan, sam. vers 16 h 30)
+
+**Ce qu'on fait :** `06_b_acceleration.py` ajoute `accel_2_vs_all` (vitesse sur les 2 derniers CU moins vitesse sur toute la vie) et `ratio_2_vs_4`.
+**Pourquoi :** C1 montre que l'erreur est maximale aux longs horizons ; une batterie qui accélère approche peut-être du genou.
+**Hypothèse (écrite avant) :** gain net, surtout aux longs horizons.
+**Observation :** MAE macro 2,978 | 4f3c 2,86 | 8ee9 3,66 | ddb3 3,90. Combiné à B6 : 2,937, moins bien que B6 seul (2,911).
+**Conclusion :** rejeté. Gain de 0,006, dans le bruit (B9), et il dégrade B6. Les arbres calculent déjà ces écarts à partir de `slope_2`, `slope_4` et `slope_all`.
+
+## B2 — Monotonie de la baisse avec l'horizon (Rayan, sam. vers 16 h 30)
+
+**Ce qu'on fait :** `07_b_monotonie.py`. La contrainte de monotonie de LightGBM (`monotone_constraints`) **est refusée avec l'objectif L1** (« Cannot use monotone_constraints in regression_l1 objective »). On garde L1 et on impose la monotonie après la prédiction : en allant de la cible la plus proche à la plus lointaine, la baisse prédite ne peut que croître (maximum cumulé).
+**Pourquoi :** le SoH ne remonte pas ; une prévision qui remonte avec l'horizon est absurde.
+**Hypothèse (écrite avant) :** petit gain, en corrigeant quelques prévisions incohérentes.
+**Observation :** MAE macro 2,986 | 4f3c 2,86 | 8ee9 3,83 | ddb3 3,92 (identique à la référence).
+**Conclusion :** rejeté. Le modèle produit déjà des baisses quasi monotones : il n'y a presque rien à corriger.
+
+## B3 — Une origine toutes les 8 lignes (Rayan, sam. vers 16 h 30)
+
+**Ce qu'on fait :** `08_b_stride8.py` : `ORIGIN_STRIDE = 8` au lieu de 16, comme le serveur. Deux fois plus de paires d'entraînement (~1,7 million), entraînement deux fois plus long.
+**Pourquoi :** plus d'exemples, et exactement les mêmes origines que le serveur.
+**Hypothèse (écrite avant) :** petit gain ; des origines voisines se ressemblent beaucoup.
+**Observation :** MAE macro 2,941 | 4f3c 2,80 | 8ee9 3,80 | ddb3 4,07. Combiné à B6 : voir la combinaison.
+**Conclusion :** gain modeste seul (−0,04, environ deux fois le bruit), et ddb3 se dégrade. Gardé seulement parce qu'il s'additionne bien à B6 (voir la combinaison).
+
+## B4 — 800 arbres, pas d'apprentissage divisé par 2 (Rayan, sam. vers 16 h 30)
+
+**Ce qu'on fait :** `09_b_plus_arbres.py` : `N_TREES = 800`, `learning_rate = 0.025`.
+**Pourquoi :** un apprentissage plus fin gagne souvent quelques centièmes.
+**Hypothèse (écrite avant) :** petit gain.
+**Observation :** MAE macro 3,011 | 4f3c 2,86 | 8ee9 3,89 | ddb3 4,19.
+**Conclusion :** rejeté (dans le bruit, ou légèrement pire). Les réglages actuels sont déjà au bon niveau : le gain viendra des features, pas des réglages.
+
+## B5 — Fenêtre d'usage de 64 cycles (Rayan, sam. vers 16 h 30)
+
+**Ce qu'on fait :** `10_b_fenetre64.py` : `features.WINDOW = 64` au lieu de 32.
+**Pourquoi :** une moyenne sur plus de cycles est moins bruitée.
+**Hypothèse (écrite avant) :** petit gain.
+**Observation :** MAE macro 2,979 | 4f3c 2,83 | 8ee9 4,03 | ddb3 4,04.
+**Conclusion :** rejeté. Gain dans le bruit, et les deux petits domaines se dégradent : une fenêtre longue réagit trop tard quand les conditions d'usage changent.
+
+## B6 — Features tirées de la chimie NMC/SiO (Rayan, sam. vers 16 h 45)
+
+**Ce qu'on fait :** `12_b_chimie.py` ajoute 4 features à la fin d'`origin_features` :
+- `soc_haut_est` = `soc_mean_recent + 2 × soc_std_recent` : le haut de la fenêtre de SoC (cathode NMC, SEI) ;
+- `soc_bas_est` = `soc_mean_recent − 2 × soc_std_recent` : le bas de la fenêtre (silicium de l'anode) ;
+- `stress_sei` = facteur d'Arrhenius (50 kJ/mol, référence 25 °C) × `soc_haut_est` : chaud **et** chargé ;
+- `stress_plating` = `cold_hours_cumulative_per_efc × i_rms_recent` : froid **et** courant.
+**Pourquoi :** un arbre ne sait pas multiplier deux features ; une combinaison de stress doit lui être donnée toute faite. C3 a montré que le froid et le SoC haut vont avec une perte rapide.
+**Hypothèse (écrite avant) :** gain net, surtout sur les petits domaines, si ces mécanismes sont communs aux cellules.
+**Observation :** MAE macro 2,911 | 4f3c 2,80 | 8ee9 3,90 | ddb3 3,55. Sur 3 graines : 2,911 | 2,944 | 2,894 (moyenne 2,916, contre 2,997 pour la référence) : **chaque graine de B6 bat chaque graine de la référence.**
+**Conclusion :** **gardé**. Gain de −0,08 en moyenne, environ 3 fois le bruit, et surtout sur ddb3 (3,92 → 3,55). Injecter la connaissance des mécanismes améliore la prévision. 8ee9 varie entre 3,77 et 3,99 selon la graine : avec 6 batteries, ce domaine reste incertain. 50 kJ/mol est un ordre de grandeur, pas une valeur mesurée sur nos cellules.
+**Question ouverte :** quelle feature porte le gain (importance C1 refaite avec B6) ? Ces features aident-elles en domaine jamais vu (C2 refait avec B6) ?
+
+## B7 — Et si le modèle connaissait la cellule ? (exploration, Rayan, sam. vers 16 h 45)
+
+**Ce qu'on fait :** `15_b_cellule_connue.py` donne au modèle le domaine (proxy de la chimie et de la cellule). **Interdit dans la soumission** : le serveur ne transmet pas `domain_id`.
+**Pourquoi :** mesurer combien vaudrait cette information.
+**Hypothèse (écrite avant) :** petit gain, surtout sur les petits domaines.
+**Observation :** MAE macro 2,988 | 4f3c 2,86 | 8ee9 3,88 | ddb3 3,91 (identique à la référence).
+**Conclusion :** connaître la cellule n'apporte **rien**. Nos features (CU passés, vitesses, usage) décrivent déjà ce qui distingue les cellules : le modèle s'appuie sur des mécanismes, pas sur l'identité de la cellule. C'est un bon signe pour le transfert vers une nouvelle cellule. Limite : 3 domaines seulement, dont 2 très petits.
+
+## Combinaison — B6 + B3 (Rayan, sam. vers 17 h 15)
+
+**Ce qu'on fait :** `11_b_combinaison.py` : features chimie (B6) + une origine toutes les 8 lignes (B3).
+**Pourquoi :** deux idées gardées séparément ne s'additionnent pas toujours (B6 + B1 = 2,937, moins bien que B6 seul).
+**Hypothèse (écrite avant) :** environ 2,87 ; les deux gains se recouvrent en partie.
+**Observation :** MAE macro **2,838** | 4f3c 2,73 | 8ee9 3,82 | ddb3 3,48.
+Avec une autre graine : 2,833 | 4f3c 2,74 | 8ee9 3,65 | ddb3 3,46. Le gain tient (moyenne 2,836 contre 2,997 pour la référence, soit −0,16).
+**Conclusion :** **retenu pour la soumission.** −0,15 par rapport à 2,984, meilleur sur les 3 domaines. Les deux gains s'additionnent mieux que prévu : avec plus d'exemples, le modèle exploite mieux les nouvelles features. Coût : entraînement environ 2 fois plus long (voir B8).
+
+**À intégrer par Kaouthar (K3) :**
+1. Dans `mes_soumissions/lgbm/features.py` : ajouter `EA_SUR_R = 50000 / 8.314` et `T_REF = 298.15` en haut, et les 6 lignes de `origin_features_chimie` (`12_b_chimie.py`) juste avant `return f` dans `origin_features`.
+2. Dans `exploration/04_lgbm.py` : `ORIGIN_STRIDE = 8`.
+3. Relancer `python exploration/04_lgbm.py` : on doit retrouver **2,838**.
+
+## B8 — Coût énergétique de l'entraînement (Rayan, sam. vers 17 h 30)
+
+**Ce qu'on fait :** `16_b_impact.py` mesure avec `codecarbon` l'entraînement complet sur les 131 batteries, la machine ne faisant rien d'autre (MacBook, CPU seul, sans GPU ni cloud).
+**Pourquoi :** critère « estimation des impacts » et « alternatives plus légères » du jury.
+**Hypothèse (écrite avant) :** moins de 1 Wh ; la combinaison coûte environ 2 fois la référence (2 fois plus de paires).
+**Observation :**
+
+| Option | MAE (5 plis) | Entraînement complet | Énergie | Émissions |
+|---|---|---|---|---|
+| Persistance | 11,07 | aucun | 0 | 0 |
+| LightGBM référence | 2,984 | 58 s | 0,27 Wh | 0,011 g CO2eq |
+| LightGBM B6 + B3 (retenu) | 2,838 | 121 s | 0,59 Wh | 0,024 g CO2eq |
+
+**Conclusion :** hypothèse vérifiée. Diviser l'erreur de la persistance par 4 coûte environ 0,6 Wh, soit à peu près une minute d'une ampoule LED de 40 W. La combinaison double le coût pour −5 % d'erreur : c'est acceptable, puisque l'entraînement ne se fait qu'une fois. `codecarbon` estime l'énergie à partir de la puissance du processeur (ordre de grandeur), et les émissions avec le mix électrique français, très bas carbone. Ces chiffres ne comptent ni la fabrication de l'ordinateur, ni les essais en laboratoire, qui dominent largement le cycle de vie.
