@@ -274,3 +274,18 @@ Avec une autre graine : 2,833 | 4f3c 2,74 | 8ee9 3,65 | ddb3 3,46. Le gain tient
 | LightGBM B6 + B3 (retenu) | 2,838 | 121 s | 0,59 Wh | 0,024 g CO2eq |
 
 **Conclusion :** hypothèse vérifiée. Diviser l'erreur de la persistance par 4 coûte environ 0,6 Wh, soit à peu près une minute d'une ampoule LED de 40 W. La combinaison double le coût pour −5 % d'erreur : c'est acceptable, puisque l'entraînement ne se fait qu'une fois. `codecarbon` estime l'énergie à partir de la puissance du processeur (ordre de grandeur), et les émissions avec le mix électrique français, très bas carbone. Ces chiffres ne comptent ni la fabrication de l'ordinateur, ni les essais en laboratoire, qui dominent largement le cycle de vie.
+
+## B10 — La combinaison B6 + B3 tient-elle sur un domaine jamais vu ? (Rayan, sam. vers 18 h 25)
+
+**Ce qu'on fait :** `18_b_transfert_combinaison.py` : même protocole que C2 (entraîner sur 2 domaines, tester sur le 3e), avec la combinaison B6 + B3.
+**Pourquoi :** B6 + B3 n'a été mesuré que sur des domaines connus (2,838). Avant de l'envoyer au serveur, il faut savoir s'il reste robuste sur une cellule nouvelle.
+**Hypothèse (écrite avant) :** à peu près aussi bon que le LightGBM de base en domaine exclu (5,43), peut-être meilleur grâce aux features de mécanismes.
+**Observation :**
+
+| Domaine jamais vu | 4f3c | 8ee9 | ddb3 | Macro |
+|---|---|---|---|---|
+| LightGBM de base (C2) | 5,57 | 4,85 | 4,22 | 5,431 |
+| B6 + B3 | **7,08** | 4,52 | 4,01 | **6,732** |
+
+**Conclusion :** hypothèse fausse. Sur les deux petits domaines, la combinaison fait mieux (−0,3 et −0,2), mais sur 4f3c jamais vu, elle se dégrade fortement (+1,5). Ce cas est particulier : le modèle n'apprend alors que sur 16 batteries (8ee9 et ddb3), qui ne couvrent sans doute pas les températures de 4f3c (de 0 à 40 °C). Les features construites (Arrhenius, froid × courant) donnent alors des valeurs jamais vues à l'entraînement, et les arbres extrapolent mal. **Décision : on n'intègre pas B6 + B3 dans la soumission de 20 h**, qui garde le modèle de base, testé de bout en bout. À reprendre pour dimanche 9 h.
+**Question ouverte :** est-ce B6 ou B3 qui dégrade 4f3c jamais vu ? Les tester séparément avec le même protocole.
