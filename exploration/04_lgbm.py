@@ -56,6 +56,7 @@ def predict_lgbm(model, history, target_efc):
     return orig["soh_cu"] - np.maximum(drop, 0.0)  # le SoH ne remonte pas
 
 
-df = load_train()
-folds = make_folds(df)
-report("D. LightGBM", cross_validate(fit_lgbm, predict_lgbm, df, folds))
+if __name__ == "__main__":
+    df = load_train()
+    folds = make_folds(df)
+    report("D. LightGBM", cross_validate(fit_lgbm, predict_lgbm, df, folds))
