@@ -117,3 +117,31 @@ Tous les scores : MAE macro par cellule, sur les 5 plis communs (`exploration/fo
 
 **Conclusion :** pas de plateau : chaque doublement fait gagner ~0,6 point. Même avec 11 batteries, le LightGBM bat la pente. La pente n'apprend presque rien des données. Message pour Daher : plus de batteries testées = meilleures prévisions, et la limite n'est pas atteinte ; le modèle final entraîné sur 131 batteries devrait faire un peu mieux que 2,98 (tendance, pas garantie).
 **Question ouverte :** à nombre de batteries égal, vaut-il mieux des batteries de domaines variés ou d'un seul domaine ?
+
+## C7 — Démo de l'oral : une batterie jamais vue, prédite au fil de sa vie (Louis, sam. vers 16 h)
+
+**Ce qu'on fait :** `32_c_demo.py` : une batterie de test (cell_0e8dfbdc073358fd, 4f3c), modèle entraîné sur les 4 autres plis. Pour 9 origines de sa naissance au passage sous 80 %, prévision de la courbe de SoH (LightGBM et pente) et date prévue du passage. Sortie : `figures/demo_batterie.json`, qui alimente la démo animée du deck.
+**Pourquoi :** montrer concrètement, sur une batterie, ce que résume le tableau de C5 ; c'est plus parlant qu'une moyenne pour le jury.
+**Hypothèse (écrite avant) :** pas d'hypothèse à tester, c'est une illustration. Précaution prise avant de lancer : choisir une batterie **représentative**, pas la meilleure. Son erreur médiane sur la date (56 EFC LightGBM, 210 pente, d'après `rul_par_origine.csv`) est proche de la médiane de toutes les batteries (52 et 190).
+**Observation :** passage réel sous 80 % à 868 EFC. Avec un seul CU, le LightGBM annonce 162 EFC (706 trop tôt). Ensuite il reste à 14–94 EFC de la vraie date. La pente démarre 275 EFC trop tôt puis l'annonce jusqu'à 234 EFC trop tard.
+**Conclusion :** la batterie illustre bien C5 : prévision serrée dès quelques CU, pente en retard. À dire à l'oral : c'est une batterie parmi 126, choisie pour être typique.
+
+## C8 — Chiffres « leviers d'usage » de l'oral (Louis, sam. vers 16 h)
+
+**Ce qu'on fait :** `33_c_chiffres_oral.py`, à partir des tableaux de C3 et C6, sans entraînement. Deux calculs :
+- vitesse de perte médiane du tiers le moins exposé et du tiers le plus exposé, pour chaque condition d'usage ;
+- EFC médian du genou selon que la batterie est peu ou très exposée au SoC haut, avec une coupure à la médiane.
+
+**Pourquoi :** un coefficient de Spearman ne parle pas à Daher, alors qu'un « ×2,5 » si.
+**Hypothèse :** non écrite avant, calcul fait directement pour traduire C3 et C6 ; on attendait les mêmes signes que les corrélations.
+**Observation :** perte en points de SoH pour 100 EFC, du tiers le moins exposé au tiers le plus exposé :
+
+| Condition | Tiers bas | Tiers haut | Rapport |
+|---|---|---|---|
+| SoC haut | 2,2 | 5,5 | ×2,5 |
+| Froid | 2,8 | 8,1 | ×2,9 |
+| Repos | 2,9 | 6,0 | ×2,1 |
+| Température moyenne | 5,1 | 2,6 | ÷2 |
+
+Pour le genou, les batteries peu exposées au SoC haut l'atteignent vers 1 150 EFC, les très exposées vers 660 EFC (24 et 23 batteries).
+**Conclusion :** même message que C3 et C6, en ordres de grandeur utilisables. Ce sont des corrélations : le repos est lié au froid (0,46), et une batterie « chaude » est surtout une batterie qui n'a pas froid.
