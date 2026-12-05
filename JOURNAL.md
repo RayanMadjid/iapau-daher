@@ -169,6 +169,44 @@ Deux cases sont comparables, et non une seule :
 **Réponse des organisateurs (Raphael Le Lain, sam. 17 h 32) :** les trois domaines diffèrent par la **chimie, la capacité et le protocole d'essai** (la forme reste à confirmer). Notre résultat ne veut donc pas dire « même chimie ». Il dit qu'à température comparable, nos petits échantillons ne permettent pas de séparer leurs vitesses de vieillissement. Il confirme aussi que la charge à froid dégrade beaucoup l'état de santé (cohérent avec C3 et C8), et que la résistance interne monte en fin de vie, ce qui serait visible dans les données.
 **Question ouverte :** B7 (le modèle connaissant le domaine) dira si une information propre à la cellule échappe à nos features.
 
+## C9 — Résistance interne approchée : monte-t-elle avant le genou ? (Louis, sam. vers 17 h 45)
+
+**Ce qu'on fait :** `34_c_resistance.py`. Nos données ne donnent pas la résistance interne, seulement des résumés par cycle. On l'approche par **R_app = v_std / i_std**, la variation de tension divisée par la variation de courant (en ohms). On la lisse sur 32 cycles et on la rapporte à son niveau du début de vie (après le rodage, comme en C6). On regarde trois choses :
+- monte-t-elle avec l'âge ?
+- suit-elle la baisse de SoH ?
+- chez les 47 batteries avec genou (C6), sa hausse commence-t-elle **avant** le genou, et avec combien d'avance ?
+
+**Pourquoi :** l'organisateur (Raphael Le Lain) confirme que la résistance interne monte en fin de vie et que ça se voit dans les données. Si elle monte avant le genou, c'est un signal d'alerte, et une feature possible pour B : `v_std` et `i_std` sont transmis au serveur.
+**Hypothèse (écrite avant) :**
+- R_app monte avec l'âge dans plus de 70 % des batteries, d'au moins +10 % en fin de suivi.
+- Chez la majorité des batteries avec genou, elle dépasse +10 % avant le genou, avec une avance médiane d'au moins 100 EFC.
+- Risque connu : `v_std` vient surtout de l'excursion de SoC (la tension suit la charge), pas de la résistance. Si R_app suit surtout `soc_std`, l'indicateur ne mesure pas ce qu'on veut. On contrôle donc aussi le lien entre R_app et `soc_std`.
+
+**Observation (120 batteries utilisables ; contrôle à `soc_std` comparable : 110) :**
+
+| | Toutes les lignes | Contrôle `soc_std` ±10 % |
+|---|---|---|
+| Hausse de R_app en fin de suivi (médiane) | +25 % | +20 % |
+| Batteries à plus de +10 % en fin de suivi | 76 % | 74 % |
+| Batteries où R_app monte avec l'âge | 98 % | 97 % |
+| Spearman intra-batterie avec le SoH (médiane) | −0,97 | −0,96 |
+| R_app au passage sous 80 % de SoH (médiane, quartiles) | +7 % (+2 à +12) | +5 % (+2 à +12) |
+| Batteries avec genou : alerte +10 % avant le genou | 77 % (avance médiane 313 EFC) | 72 % (361 EFC) |
+| Batteries **sans** genou : alerte un jour quand même | 75 % | 67 % |
+
+- Par domaine, hausse en fin de suivi : 4f3c +26 %, 8ee9 +34 %, ddb3 +15 %.
+- Lien de R_app brute avec `soc_std` : Spearman +0,32. Il existe, mais le contrôle ne change presque rien.
+- Calcul complémentaire, non prévu dans l'hypothèse : entre deux CU, à temps écoulé égal, la hausse de R_app depuis le dernier CU dit-elle quelque chose de la perte de SoH ? Spearman partiel médian +0,11, positif chez 64 % des batteries. C'est faible. Le test est aussi limité : entre deux CU, `soh_pct` est une interpolation lisse, donc il y a peu à expliquer.
+- Figure `figures/resistance.png`. À gauche, trois batteries avec genou (tirets : genou ; pointillés : +10 %). À droite, R_app selon le SoH pour les 120 batteries : la courbe est plate jusque vers 85 %, puis monte de plus en plus vite.
+
+**Conclusion :**
+- Première hypothèse confirmée : la résistance approchée monte avec l'âge chez presque toutes les batteries, et elle suit le SoH de très près. La hausse ne vient pas de l'excursion de SoC, puisqu'elle tient au contrôle.
+- Seconde hypothèse confirmée en apparence seulement. L'alerte +10 % arrive bien avant le genou (environ 300 EFC), mais elle arrive aussi chez trois quarts des batteries sans genou. Ce n'est donc pas un signe propre au genou : **R_app est un thermomètre continu du vieillissement, pas une sirène d'effondrement.**
+- À 80 % de SoH, la hausse n'est que de +5 à +7 %. L'indicateur devient surtout parlant après la fin de vie : il confirme l'usure plus qu'il ne l'annonce.
+- Pour l'oral, la phrase juste : « la résistance interne, approchée par tension et courant, monte avec l'usure comme l'a dit l'organisateur ; c'est un second capteur de santé, mesurable à chaque cycle sans check-up ».
+
+**Question ouverte, pour B (Rayan) :** ajouter au modèle une feature « R_app relative au début de vie » (`v_std / i_std`, médiane glissante, divisée par sa valeur des premiers cycles) et mesurer le score sur les 5 plis. Les arbres ne savent pas former un rapport entre deux colonnes : la feature doit être calculée. C'est le seul vrai test de son utilité pour la prédiction, et ce n'est pas le rôle C.
+
 ---
 
 # Partie B — amélioration du LightGBM (Rayan)
@@ -274,3 +312,18 @@ Avec une autre graine : 2,833 | 4f3c 2,74 | 8ee9 3,65 | ddb3 3,46. Le gain tient
 | LightGBM B6 + B3 (retenu) | 2,838 | 121 s | 0,59 Wh | 0,024 g CO2eq |
 
 **Conclusion :** hypothèse vérifiée. Diviser l'erreur de la persistance par 4 coûte environ 0,6 Wh, soit à peu près une minute d'une ampoule LED de 40 W. La combinaison double le coût pour −5 % d'erreur : c'est acceptable, puisque l'entraînement ne se fait qu'une fois. `codecarbon` estime l'énergie à partir de la puissance du processeur (ordre de grandeur), et les émissions avec le mix électrique français, très bas carbone. Ces chiffres ne comptent ni la fabrication de l'ordinateur, ni les essais en laboratoire, qui dominent largement le cycle de vie.
+
+## B10 — La combinaison B6 + B3 tient-elle sur un domaine jamais vu ? (Rayan, sam. vers 18 h 25)
+
+**Ce qu'on fait :** `18_b_transfert_combinaison.py` : même protocole que C2 (entraîner sur 2 domaines, tester sur le 3e), avec la combinaison B6 + B3.
+**Pourquoi :** B6 + B3 n'a été mesuré que sur des domaines connus (2,838). Avant de l'envoyer au serveur, il faut savoir s'il reste robuste sur une cellule nouvelle.
+**Hypothèse (écrite avant) :** à peu près aussi bon que le LightGBM de base en domaine exclu (5,43), peut-être meilleur grâce aux features de mécanismes.
+**Observation :**
+
+| Domaine jamais vu | 4f3c | 8ee9 | ddb3 | Macro |
+|---|---|---|---|---|
+| LightGBM de base (C2) | 5,57 | 4,85 | 4,22 | 5,431 |
+| B6 + B3 | **7,08** | 4,52 | 4,01 | **6,732** |
+
+**Conclusion :** hypothèse fausse. Sur les deux petits domaines, la combinaison fait mieux (−0,3 et −0,2), mais sur 4f3c jamais vu, elle se dégrade fortement (+1,5). Ce cas est particulier : le modèle n'apprend alors que sur 16 batteries (8ee9 et ddb3), qui ne couvrent sans doute pas les températures de 4f3c (de 0 à 40 °C). Les features construites (Arrhenius, froid × courant) donnent alors des valeurs jamais vues à l'entraînement, et les arbres extrapolent mal. **Décision : on n'intègre pas B6 + B3 dans la soumission de 20 h**, qui garde le modèle de base, testé de bout en bout. À reprendre pour dimanche 9 h.
+**Question ouverte :** est-ce B6 ou B3 qui dégrade 4f3c jamais vu ? Les tester séparément avec le même protocole.
