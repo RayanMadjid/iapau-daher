@@ -125,6 +125,7 @@ Tous les scores : MAE macro par cellule, sur les 5 plis communs (`exploration/fo
 **Hypothèse (écrite avant) :** pas d'hypothèse à tester, c'est une illustration. Précaution prise avant de lancer : choisir une batterie **représentative**, pas la meilleure. Son erreur médiane sur la date (56 EFC LightGBM, 210 pente, d'après `rul_par_origine.csv`) est proche de la médiane de toutes les batteries (52 et 190).
 **Observation :** passage réel sous 80 % à 868 EFC. Avec un seul CU, le LightGBM annonce 162 EFC (706 trop tôt). Ensuite il reste à 14–94 EFC de la vraie date. La pente démarre 275 EFC trop tôt puis l'annonce jusqu'à 234 EFC trop tard.
 **Conclusion :** la batterie illustre bien C5 : prévision serrée dès quelques CU, pente en retard. À dire à l'oral : c'est une batterie parmi 126, choisie pour être typique.
+**Pour l'oral :** la démo est confiée à Kaouthar (son fil : démo et poursuite du projet). Page autonome `figures/demo_batterie.html`, à ouvrir dans un navigateur, sans réseau : ← → pour changer d'étape, espace pour pause ou lecture. `python exploration/32_c_demo.py --page` la refait sans réentraîner.
 
 ## C8 — Chiffres « leviers d'usage » de l'oral (Louis, sam. vers 16 h)
 

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Démo — prévision du SoH d'une batterie</title>
+<style>
+html,body{margin:0;background:#FBFBF8;font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;color:#10201C}
+.wrap{max-width:1664px;margin:24px auto;padding:0 24px}
+h1{font-size:40px;margin:0 0 4px}
+.sub{font-size:22px;color:#4A5568;margin:0 0 16px}
+.ctl{display:flex;gap:12px;align-items:center;margin-top:8px;font-size:20px;color:#4A5568}
+button{font:inherit;font-size:20px;padding:8px 18px;border:2px solid #1F6E1F;border-radius:8px;background:#fff;color:#1F6E1F;cursor:pointer}
+svg{display:block;width:100%;height:auto}
+.a{font-size:24px;fill:#4A5568}
+.k{font-size:24px;fill:#4A5568}
+.v{font-size:44px;font-weight:700}
+.h{font-size:30px;font-weight:700;fill:#10201C}
+.d{stroke-dasharray:1;stroke-dashoffset:1;animation:dr 1100ms ease-out forwards}
+@keyframes dr{to{stroke-dashoffset:0}}
+.f{animation:fi 500ms ease-out both}
+@keyframes fi{from{opacity:0}to{opacity:1}}
+</style></head><body>
+<div class="wrap">
+<h1>Une batterie jamais vue, prédite au fil de sa vie</h1>
+<p class="sub">Batterie de test cell_0e8dfbdc073358fd (domaine 4f3c), absente de l’entraînement, choisie typique : son erreur sur la date est proche de la médiane des 126 batteries de test.</p>
+<svg id="s" viewBox="0 0 1664 672" xmlns="http://www.w3.org/2000/svg">
+<defs><clipPath id="cp"><rect x="96" y="20" width="1064" height="552"/></clipPath></defs>
+<g id="ax"></g><g id="fx" clip-path="url(#cp)"></g><g id="pn"></g>
+</svg>
+<div class="ctl"><button id="bp">◀ Précédent</button><button id="bl">⏸ Pause</button><button id="bn">Suivant ▶</button>
+<span>Clavier : ← → pour changer d’étape, espace pour pause ou lecture.</span></div>
+</div>
+<script>
+const D={"t":[[2,979],[12,969],[22,960],[32,954],[42,949],[52,944],[62,940],[72,936],[81,933],[91,929],[101,926],[111,923],[121,920],[131,918],[141,915],[152,913],[162,910],[172,908],[182,906],[192,904],[202,902],[212,900],[222,898],[232,896],[242,894],[252,892],[262,891],[272,889],[282,887],[292,886],[302,884],[312,882],[322,881],[332,879],[342,878],[352,876],[362,875],[372,873],[382,872],[392,871],[402,869],[412,868],[422,867],[432,866],[442,864],[452,863],[462,862],[472,861],[482,860],[492,858],[502,857],[512,856],[522,855],[532,854],[542,853],[552,852],[562,851],[572,850],[582,848],[592,848],[602,846],[612,845],[622,844],[632,843],[642,842],[652,841],[663,839],[673,838],[683,836],[693,834],[703,833],[713,831],[723,829],[733,827],[743,825],[753,823],[763,821],[773,819],[783,817],[793,815],[803,813],[813,811],[823,809],[833,807],[843,805],[853,803],[863,801],[873,799],[883,797],[893,795],[903,792],[913,790],[923,788],[933,786],[943,784],[953,782],[963,780],[973,778],[983,777],[993,775],[1003,774],[1013,773],[1023,772],[1033,771],[1043,770],[1053,769],[1063,768],[1073,766],[1083,765],[1093,763],[1103,762],[1113,760],[1123,758],[1133,756],[1143,753],[1153,749],[1163,745],[1173,736],[1183,722],[1193,704],[1203,683],[1213,658],[1224,632],[1234,603],[1244,574]],"u":[[1,980],[30,956],[119,921],[225,897],[330,879],[439,865],[549,852],[658,840],[767,820],[874,799],[976,778],[1072,766],[1160,747],[1244,572]],"e":868,"k":0.44,"f":[{"o":2,"c":1,"x":[42,82,122,162,202,242,282,322,362,402,442,482,522,562,602,642,682,722,762,802,842,882,922,962,1002,1042,1082,1122,1162,1202,1242,1282],"l":[907,834,802,795,798,799,799,799,800,796,796,792,789,787,780,774,773,772,773,773,773,773,772,772,773,773,773,774,774,773,774,774],"p":[967,956,945,936,927,919,912,904,898,892,886,881,876,871,867,863,859,855,852,848,845,842,839,836,834,831,829,826,824,822,820,818],"cl":162,"cp":null},{"o":113,"c":30,"x":[153,193,233,273,313,353,393,433,473,513,553,593,633,673,713,753,793,833,873,913,953,993,1033,1073,1113,1153,1193,1233,1273],"l":[926,912,901,890,887,882,881,874,874,864,857,847,841,826,816,805,797,789,777,774,770,769,766,764,761,762,762,762,762],"p":[905,891,878,867,856,846,837,828,820,812,805,799,792,786,781,775,770,765,761,756,752,748,744,741,737,734,731,728,725],"cl":793,"cp":593},{"o":218,"c":119,"x":[258,298,338,378,418,458,498,538,578,618,658,698,738,778,818,858,898,938,978,1018,1058,1098,1138,1178,1218,1258,1298],"l":[894,889,880,875,866,862,857,850,843,838,824,813,809,800,790,786,781,778,775,773,773,768,769,762,756,756,754],"p":[882,873,865,857,850,843,837,831,826,820,816,811,807,803,799,795,792,788,785,782,780,777,774,772,769,767,765],"cl":798,"cp":818},{"o":322,"c":225,"x":[362,402,442,482,522,562,602,642,682,722,762,802,842,882,922,962,1002,1042,1082,1122,1162,1202,1242,1282],"l":[875,874,867,854,847,841,835,828,816,813,808,801,801,798,790,788,783,776,772,768,762,757,756,753],"p":[870,864,858,852,847,842,838,834,830,826,822,819,816,813,810,808,805,803,801,799,797,795,793,791],"cl":882,"cp":1102},{"o":434,"c":330,"x":[474,514,554,594,634,674,714,754,794,834,874,914,954,994,1034,1074,1114,1154,1194,1234,1274],"l":[858,851,846,837,829,818,808,802,794,790,785,771,770,770,761,759,753,749,747,743,744],"p":[854,849,843,839,834,830,826,822,819,816,813,810,807,805,802,800,798,796,794,792,790],"cl":774,"cp":1094},{"o":546,"c":439,"x":[586,626,666,706,746,786,826,866,906,946,986,1026,1066,1106,1146,1186,1226,1266],"l":[844,837,830,824,814,804,795,789,781,774,769,763,760,755,749,742,739,741],"p":[842,837,832,828,824,821,817,814,811,808,806,803,801,798,796,794,792,791],"cl":806,"cp":1086},{"o":650,"c":549,"x":[690,730,770,810,850,890,930,970,1010,1050,1090,1130,1170,1210,1250,1290],"l":[829,822,814,805,800,790,782,777,769,761,759,750,742,739,733,729],"p":[832,827,822,818,815,811,808,805,802,800,797,795,792,790,788,786],"cl":850,"cp":1050},{"o":755,"c":658,"x":[795,835,875,915,955,995,1035,1075,1115,1155,1195,1235,1275],"l":[818,812,803,800,796,784,776,768,763,755,751,748,742],"p":[820,816,811,807,804,800,797,794,791,789,786,784,782],"cl":915,"cp":1015}]};
+const L=96,R=1160,T=20,B=572,X=x=>L+(R-L)*x/1300,Y=y=>B-(B-T)*(y/10-55)/45;
+const NS="http://www.w3.org/2000/svg";
+function el(p,n,a,t){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;p.appendChild(e);return e}
+function path(pts){return pts.map((q,i)=>(i?"L":"M")+X(q[0]).toFixed(1)+" "+Y(q[1]).toFixed(1)).join("")}
+function fr(n){return Math.round(n).toLocaleString("fr-FR")}
+const ax=document.getElementById("ax"),fx=document.getElementById("fx"),pn=document.getElementById("pn");
+for(const y of [60,70,80,90,100]){el(ax,"line",{x1:L,x2:R,y1:Y(y*10),y2:Y(y*10),stroke:"#E3E8E6","stroke-width":2});el(ax,"text",{x:L-14,y:Y(y*10)+8,"text-anchor":"end",class:"a"},y+" %")}
+for(const x of [0,250,500,750,1000,1250]){el(ax,"text",{x:X(x),y:B+38,"text-anchor":"middle",class:"a"},fr(x))}
+el(ax,"text",{x:R,y:B+76,"text-anchor":"end",class:"a"},"cycles complets équivalents (EFC)");
+el(ax,"text",{x:L,y:B+76,class:"a"},"pointillés : la vraie courbe, cachée au modèle");
+const PX=1214,KP=Math.round(D.k*100);
+function show(i){
+ const f=D.f[i];fx.innerHTML="";pn.innerHTML="";
+ const past=D.t.filter(q=>q[0]<=f.c);
+ el(fx,"rect",{x:X(f.o),y:T,width:R-X(f.o),height:B-T,fill:"#F2F6F4"});
+ el(fx,"line",{x1:L,x2:R,y1:Y(800),y2:Y(800),stroke:"#B8412C","stroke-width":3,"stroke-dasharray":"10 8"});
+ el(fx,"text",{x:L+12,y:Y(800)-14,class:"a",style:"fill:#B8412C"},"seuil 80 % : remplacement");
+ el(fx,"path",{d:path(D.t),fill:"none",stroke:"#B5C1BD","stroke-width":3,"stroke-dasharray":"4 8"});
+ el(fx,"path",{d:path(past),fill:"none",stroke:"#10201C","stroke-width":5,"stroke-linejoin":"round"});
+ for(const u of D.u)if(u[0]<=f.c)el(fx,"circle",{cx:X(u[0]),cy:Y(u[1]),r:7,fill:"#10201C"});
+ el(fx,"line",{x1:X(f.o),x2:X(f.o),y1:T,y2:B,stroke:"#10201C","stroke-width":2,"stroke-dasharray":"2 6"});
+ const s0=[f.o,D.u.filter(u=>u[0]<=f.c).pop()[1]];
+ el(fx,"path",{d:path([s0].concat(f.x.map((x,k)=>[x,f.p[k]]))),fill:"none",stroke:"#8A9A94","stroke-width":5,class:"d",pathLength:1});
+ el(fx,"path",{d:path([s0].concat(f.x.map((x,k)=>[x,f.l[k]]))),fill:"none",stroke:"#1F6E1F","stroke-width":7,class:"d",pathLength:1,"stroke-linejoin":"round"});
+ const pr=f.cl!=null?f.o+D.k*(f.cl-f.o):null;
+ el(fx,"path",{d:`M${X(D.e)} ${Y(800)-14}l12 14l-12 14l-12-14z`,fill:"#10201C",class:"f"});
+ if(f.cp!=null)el(fx,"circle",{cx:X(f.cp),cy:Y(800),r:12,fill:"#8A9A94",class:"f",style:"animation-delay:900ms"});
+ if(f.cl!=null)el(fx,"circle",{cx:X(f.cl),cy:Y(800),r:13,fill:"#1F6E1F",stroke:"#fff","stroke-width":3,class:"f",style:"animation-delay:1000ms"});
+ if(pr!=null)el(fx,"path",{d:`M${X(pr)} ${Y(800)+4}l-14 26h28z`,fill:"#C98A00",class:"f",style:"animation-delay:1200ms"});
+ el(fx,"text",{x:X(f.o)+10,y:T+34,class:"a",style:"fill:#10201C"},"aujourd’hui");
+ const tr=D.e-f.o;let y=40;
+ el(pn,"text",{x:PX,y:y,class:"h"},"Aujourd’hui : "+fr(f.o)+" EFC");y+=70;
+ const row=(lab,val,col,sub,ic)=>{el(pn,"path",{d:ic(PX+12,y-9),fill:col});el(pn,"text",{x:PX+34,y:y,class:"k"},lab);el(pn,"text",{x:PX,y:y+48,class:"v",style:"fill:"+col},val);if(sub)el(pn,"text",{x:PX,y:y+84,class:"k"},sub);y+=sub?130:96};
+ const DI=(x,y)=>`M${x} ${y-12}l12 12l-12 12l-12-12z`,CI=(x,y)=>`M${x-11} ${y}a11 11 0 1 0 22 0a11 11 0 1 0-22 0`,TR=(x,y)=>`M${x} ${y-12}l13 23h-26z`;
+ row("Passage réel sous 80 %","dans "+fr(tr)+" EFC","#10201C","",DI);
+ const dl=f.cl!=null?f.cl-D.e:null,dp=f.cp!=null?f.cp-D.e:null;
+ const ec=d=>d==null?"aucun passage prévu":(Math.abs(d)<10?"pile à l’heure":fr(Math.abs(d))+" EFC "+(d<0?"trop tôt":"trop tard"));
+ row("Prévu par le LightGBM",f.cl!=null?"dans "+fr(f.cl-f.o)+" EFC":"—","#1F6E1F",ec(dl),CI);
+ row("Prévu par la pente",f.cp!=null?"dans "+fr(f.cp-f.o)+" EFC":"au-delà","#6B7A75",ec(dp),CI);
+ row("Date prudente ("+KP+" %)",pr!=null?"dans "+fr(pr-f.o)+" EFC":"—","#A87200",pr!=null&&pr<=D.e?"encore avant le seuil réel":"",TR);
+ el(pn,"text",{x:PX,y:640,class:"k"},"Check-up "+D.u.filter(u=>u[0]<=f.c).length+" sur "+D.u.length+" · étape "+(i+1)+"/"+D.f.length);
+}
+let i=0,run=true;show(0);
+const go=d=>{i=(i+d+D.f.length)%D.f.length;show(i)};
+const bl=document.getElementById("bl");
+const tog=()=>{run=!run;bl.textContent=run?"⏸ Pause":"▶ Lecture"};
+const pause=()=>{if(run)tog()};
+setInterval(()=>{if(run)go(1)},3400);
+document.getElementById("bp").onclick=()=>{pause();go(-1)};
+document.getElementById("bn").onclick=()=>{pause();go(1)};
+bl.onclick=tog;
+document.addEventListener("keydown",e=>{if(e.key==="ArrowRight"){pause();go(1)}else if(e.key==="ArrowLeft"){pause();go(-1)}else if(e.key===" "){e.preventDefault();tog()}});
+</script>
+</body></html>
