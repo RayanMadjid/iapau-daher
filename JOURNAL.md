@@ -327,3 +327,63 @@ Avec une autre graine : 2,833 | 4f3c 2,74 | 8ee9 3,65 | ddb3 3,46. Le gain tient
 
 **Conclusion :** hypothèse fausse. Sur les deux petits domaines, la combinaison fait mieux (−0,3 et −0,2), mais sur 4f3c jamais vu, elle se dégrade fortement (+1,5). Ce cas est particulier : le modèle n'apprend alors que sur 16 batteries (8ee9 et ddb3), qui ne couvrent sans doute pas les températures de 4f3c (de 0 à 40 °C). Les features construites (Arrhenius, froid × courant) donnent alors des valeurs jamais vues à l'entraînement, et les arbres extrapolent mal. **Décision : on n'intègre pas B6 + B3 dans la soumission de 20 h**, qui garde le modèle de base, testé de bout en bout. À reprendre pour dimanche 9 h.
 **Question ouverte :** est-ce B6 ou B3 qui dégrade 4f3c jamais vu ? Les tester séparément avec le même protocole.
+
+---
+
+# Soumission n°2 (Rayan, sam. soir)
+
+Point de départ : `main` avec B6 + B3 intégrés par Kaouthar (soumission de 20 h). Validation du code intégré : **2,838** (graine 1 : 2,833), identique à `11_b_combinaison.py`. Domaine exclu : 6,73.
+Nouveau lanceur `44_b_domaine_exclu.py <expérience>` : protocole C2 (2 domaines → le 3e) pour n'importe quelle variante.
+
+## B13 — Qui dégrade le domaine jamais vu : B6 ou B3 ? (Rayan, sam. vers 22 h 30)
+
+**Ce qu'on fait :** domaine exclu pour `main` sans les 4 features chimie (`42_b_sans_chimie.py`, = B3 seul), et pour `main` avec une origine toutes les 16 lignes (`43_b_stride16.py`, = B6 seul).
+**Pourquoi :** question ouverte de B10.
+**Hypothèse (écrite avant) :** les features chimie, parce qu'elles dépendent de la température.
+**Observation :**
+
+| Domaine jamais vu | 4f3c | 8ee9 | ddb3 | Macro |
+|---|---|---|---|---|
+| LightGBM de base (C2) | 5,57 | 4,85 | 4,22 | 5,431 |
+| B3 seul (sans chimie) | 5,71 | 4,85 | 4,53 | 5,584 |
+| B6 seul (chimie, origines /16) | 6,76 | 4,57 | 4,32 | 6,471 |
+| B6 + B3 (`main`) | 7,01 | 4,52 | 4,01 | 6,732 |
+
+**Conclusion :** hypothèse vérifiée. Ce sont les **features chimie** qui font chuter 4f3c jamais vu ; B3 n'y est pour presque rien. Elles aident sur 8ee9 et ddb3 jamais vus, mais pas sur 4f3c appris sur 16 batteries. Les organisateurs ont confirmé que les chimies diffèrent (NMC ou NCA) : des features calibrées sur une chimie se transfèrent mal à une autre.
+
+## B11 — Résistance interne relative (Rayan, sam. vers 22 h 30)
+
+**Ce qu'on fait :** `40_b_resistance.py` ajoute `r_hausse` (R_app récente / R_app de début de vie, entre 20 et 120 EFC) et `r_tendance` (R_app récente / 32 cycles avant), avec R_app = `v_std / i_std` (C9). Valeurs **relatives** seulement : la valeur absolue dépend de la taille de la cellule (médiane 0,19 Ω sur 4f3c, 0,07 Ω sur ddb3), ce serait une empreinte du domaine.
+**Pourquoi :** l'organisateur confirme que la résistance monte en fin de vie ; C9 trouve une corrélation intra-batterie de −0,97 avec le SoH ; le modèle ne l'utilisait pas.
+**Hypothèse (écrite avant) :** gain net, surtout aux longs horizons.
+**Observation :** MAE macro 2,813 | 4f3c 2,70 | 8ee9 3,64 | ddb3 3,58. Domaine exclu 6,923.
+**Conclusion :** gain de −0,025, de l'ordre du bruit. Seule, pas suffisante (domaine exclu un peu moins bon). Voir B14.
+
+## B12 — Charge au froid (Rayan, sam. vers 22 h 30)
+
+**Ce qu'on fait :** `41_b_charge_froid.py` ajoute la charge faite au froid, `charge_Ah` × (15 − T)/15 borné entre 0 et 1, en moyenne sur 32 cycles et cumulée par EFC.
+**Pourquoi :** l'organisateur : « la charge à froid a tendance à beaucoup dégrader l'état de santé ». `stress_plating` mélangeait charge et décharge (`i_rms`).
+**Hypothèse (écrite avant) :** gain, surtout sur les domaines froids.
+**Observation :** MAE macro 2,813 | 4f3c 2,73 | 8ee9 3,59 | ddb3 3,35. Domaine exclu 7,016.
+**Conclusion :** même gain que B11, de l'ordre du bruit. Voir B14.
+
+## B14 — Résistance + charge au froid : retenu pour la soumission n°2 (Rayan, sam. vers 22 h 50)
+
+**Ce qu'on fait :** `45_b_resistance_froid.py` : B11 + B12 par-dessus `main`.
+**Pourquoi :** deux petits gains dans le bruit ; s'ils s'additionnent sur plusieurs graines, le gain devient crédible.
+**Hypothèse (écrite avant) :** environ 2,79.
+**Observation :**
+
+| | Graine 0 | Graine 1 | Moyenne | Domaine exclu |
+|---|---|---|---|---|
+| `main` (soumission de 20 h) | 2,838 | 2,833 | 2,836 | 6,732 |
+| B14 | 2,810 | 2,803 | 2,807 | 6,664 |
+
+Par domaine (graine 0) : 4f3c 2,71 | 8ee9 3,74 | ddb3 3,42.
+**Conclusion :** **retenu.** Gain modeste (−0,03, −1 %) mais régulier : chaque graine de B14 bat chaque graine de `main`, et le domaine exclu ne se dégrade pas (6,66 contre 6,73). Respecte la règle d'équipe « soumission 2 seulement si meilleure en validation ».
+
+**Intégration et tests (soumission n°2) :**
+- `mes_soumissions/lgbm/features.py` : fonctions `resistance_features` et `charge_froid`, 4 lignes à la fin d'`origin_features`. Vérifié identique à l'expérience sur 105 historiques (0 différence).
+- `python exploration/04_lgbm.py` sur le code intégré : **2,810** | 4f3c 2,71 | 8ee9 3,74 | ddb3 3,42 (identique à l'expérience).
+- Test honnête (modèle sans le pli 0, script officiel, Python 3.14 vierge) : **3,366**, contre 3,51 pour le premier LightGBM. Statut ok, 10,6 s d'inférence.
+- Modèle final entraîné sur les 131 batteries (2,13 millions de paires, 32 features), testé dans un Python vierge : statut ok.

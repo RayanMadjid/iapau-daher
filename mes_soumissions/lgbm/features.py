@@ -8,6 +8,40 @@ CUMUL = ["high_soc_hours_cumulative", "hot_hours_cumulative",
          "cold_hours_cumulative", "high_c_rate_hours_cumulative"]
 EA_SUR_R = 50000 / 8.314  # énergie d'activation typique de la SEI (~50 kJ/mol) divisée par R
 T_REF = 298.15            # 25 °C, en kelvins
+I_MIN = 0.1               # A : en dessous, le courant varie trop peu pour estimer une résistance (repos)
+T_FROID = 15.0            # °C : au-dessus, pas de risque de dépôt de lithium à la charge
+
+
+def _num(history, col):
+    return pd.to_numeric(history[col], errors="coerce").to_numpy(float)
+
+
+def _median(a):
+    return float(np.nanmedian(a)) if np.any(np.isfinite(a)) else np.nan
+
+
+def _ratio(a, b):
+    return a / b if np.isfinite(a) and np.isfinite(b) and b > 0 else np.nan
+
+
+def resistance_features(history):
+    """Résistance interne approchée R_app = v_std / i_std, en valeurs RELATIVES (la valeur absolue dépend
+    de la taille de la cellule). r_hausse : récente / début de vie ; r_tendance : récente / 32 cycles avant."""
+    v, i, efc = _num(history, "v_std"), _num(history, "i_std"), _num(history, "EFC")
+    with np.errstate(divide="ignore", invalid="ignore"):
+        r = np.where(i > I_MIN, v / i, np.nan)
+    ref_zone = r[(efc >= 20) & (efc <= 120)]  # début de vie, après le rodage
+    if np.sum(np.isfinite(ref_zone)) < 16:
+        ref_zone = r[:64]
+    recent = _median(r[-32:])
+    return {"r_hausse": _ratio(recent, _median(ref_zone)), "r_tendance": _ratio(recent, _median(r[-64:-32]))}
+
+
+def charge_froid(history):
+    """Charge (Ah) faite au froid, pondérée de 0 (≥ 15 °C) à 1 (0 °C) : le dépôt de lithium."""
+    q, t = _num(history, "charge_Ah"), _num(history, "t_mean")
+    return np.nan_to_num(q * np.clip((T_FROID - t) / T_FROID, 0.0, 1.0))
+
 
 def cu_points(history):
     """Retrouve tous les CU passés à partir des colonnes EFC_last_cu / soh_last_cu."""
@@ -53,6 +87,10 @@ def origin_features(history):
     arrhenius = np.exp(-EA_SUR_R * (1 / (f["t_mean_recent"] + 273.15) - 1 / T_REF))
     f["stress_sei"] = arrhenius * max(f["soc_haut_est"], 0.0)                       # chaud ET chargé
     f["stress_plating"] = f["cold_hours_cumulative_per_efc"] * f["i_rms_recent"]  # froid ET courant
+    f.update(resistance_features(history))                                          # B11 : résistance
+    cf = charge_froid(history)                                                      # B12 : charge au froid
+    f["charge_froid_recent"] = float(cf[-32:].mean())
+    f["charge_froid_cumul"] = float(cf.sum()) / max(f["efc_origin"], 1.0)
     return f
 
 
