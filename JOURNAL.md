@@ -145,3 +145,24 @@ Tous les scores : MAE macro par cellule, sur les 5 plis communs (`exploration/fo
 
 Pour le genou, les batteries peu exposées au SoC haut l'atteignent vers 1 150 EFC, les très exposées vers 660 EFC (24 et 23 batteries).
 **Conclusion :** même message que C3 et C6, en ordres de grandeur utilisables. Ce sont des corrélations : le repos est lié au froid (0,46), et une batterie « chaude » est surtout une batterie qui n'a pas froid.
+
+## C3 bis — Lecture chimie : à température comparable, les domaines vieillissent-ils pareil ? (Louis, sam. vers 16 h 30)
+
+**Ce qu'on fait :** fin de `22_c_conditions.py` : on classe les batteries par température moyenne (froid < 15 °C, tempéré 15–30, chaud 30–45, très chaud > 45) et on compare la perte médiane par EFC des domaines dans chaque classe, avec le nombre de batteries par case.
+**Pourquoi :** axe chimie. Si deux domaines vieillissent à des vitesses différentes dans les mêmes conditions, la différence vient de la cellule (chimie, fabrication) ou du protocole, pas de l'usage.
+**Hypothèse (écrite avant) :** on sait déjà que ddb3 est testé très chaud (48 °C en médiane) et 8ee9 vers 18 °C. Les cases communes seront donc presque vides : une seule case vraiment comparable, « tempéré », entre 4f3c et 8ee9. 8ee9 y perdrait plus vite que 4f3c, puisque son genou arrive plus tôt (C6).
+**Observation :** perte médiane par EFC, avec le nombre de batteries entre parenthèses.
+
+| Classe de température | 4f3c | 8ee9 | ddb3 |
+|---|---|---|---|
+| Froid | 0,068 (60) | — | 0,039 (3) |
+| Tempéré | 0,026 (30) | 0,055 (5) | — |
+| Chaud | 0,025 (25) | 0,061 (1) | 0,019 (1) |
+| Très chaud | — | — | 0,019 (6) |
+
+Deux cases sont comparables, et non une seule :
+- **Tempéré :** 8ee9 perd 2,1 fois plus vite que 4f3c, mais l'écart n'est pas significatif (Mann-Whitney p = 0,11, 5 batteries). Surtout, ces 8ee9 passent 2,6 fois plus d'heures à SoC haut par EFC (2,99 contre 1,15) et sont plus froides (17 contre 26 °C), deux conditions qui accélèrent la perte (C3, C8).
+- **Froid :** ddb3 perd moins vite que 4f3c, mais l'écart n'est pas significatif (p = 0,64, 3 batteries).
+
+**Conclusion :** hypothèse confirmée dans son sens (8ee9 plus rapide que 4f3c en tempéré), mais pas démontrée. À conditions comparables, **aucune différence de vitesse n'est établie entre domaines**, et l'écart observé en tempéré s'explique par l'usage, sans qu'il faille invoquer la cellule. Les cases sont trop petites et les protocoles trop différents pour conclure à une chimie différente. C'est cohérent avec C2 : le modèle garde une partie de son avance sur un domaine jamais vu. À l'oral, dire « pas d'indice net de chimie différente », pas « même chimie ».
+**Question ouverte :** B7 (le modèle connaissant le domaine) dira si une information propre à la cellule échappe à nos features.

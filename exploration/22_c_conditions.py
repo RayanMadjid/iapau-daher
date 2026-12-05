@@ -89,3 +89,19 @@ if __name__ == "__main__":
     #   fort_courant  +0,16 | +0,23    soc_std +0,14 | +0,06    i_rms +0,09 | +0,17
     # Lecture : le froid accélère (dépôt de lithium), le chaud non ; un SoC haut accélère (SEI).
     print(f"Figure écrite dans {OUT}")
+
+    # C3 bis — lecture chimie : à température comparable, les domaines vieillissent-ils à la même vitesse ?
+    # Une case avec 1 ou 2 batteries ne permet pas de conclure ; les domaines diffèrent aussi par leur protocole.
+    cells["t_classe"] = pd.cut(cells["t_mean"], [-50, 15, 30, 45, 100],
+                               labels=["froid", "tempéré", "chaud", "très chaud"])
+    print(cells.pivot_table(index="t_classe", columns="domaine", values="perte_par_efc",
+                            aggfunc="median", observed=False).round(3).to_string())
+    print(cells.pivot_table(index="t_classe", columns="domaine", values="cell_id",
+                            aggfunc="count", observed=False).to_string())
+    # Résultats (perte médiane par EFC, nombre de batteries entre parenthèses) :
+    #   froid      4f3c 0,068 (60)   ddb3 0,039 (3)                 Mann-Whitney p = 0,64
+    #   tempéré    4f3c 0,026 (30)   8ee9 0,055 (5)                 Mann-Whitney p = 0,11
+    #   chaud      4f3c 0,025 (25)   8ee9 0,061 (1)   ddb3 0,019 (1)   (une batterie : pas de conclusion)
+    #   très chaud ddb3 0,019 (6)
+    # Dans « tempéré », les 8ee9 ont 2,6 fois plus d'heures à SoC haut par EFC (2,99 contre 1,15) et sont plus
+    # froides (17 contre 26 °C) : l'écart s'explique par l'usage, sans qu'il faille invoquer la cellule.
