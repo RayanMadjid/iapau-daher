@@ -56,6 +56,22 @@ Tous les scores : MAE macro par cellule, sur les 5 plis communs (`exploration/fo
 **Conclusion :** hypothèse en partie fausse. Le SoC haut accélère bien le vieillissement (cohérent avec la SEI), mais c'est le **froid**, pas le chaud, qui va avec une perte rapide (cohérent avec le dépôt de lithium). Le courant pèse peu. La part de repos accélère la perte par EFC : une batterie qui se repose vieillit aussi au calendrier, et la perte compte par cycle (lien en partie dû au froid : +0,46 entre repos et froid). Précaution pour l'oral : corrélation n'est pas cause, et les conditions ont été choisies par les expérimentateurs.
 **Question ouverte :** C1 montre que le LightGBM s'en sert déjà (un tiers du gain pour l'usage). Reste à savoir si ces features physiques l'aident en domaine jamais vu, ou si elles l'y gênent (piste pour B : retirer l'usage et refaire C2).
 
+## C5 — Durée de vie restante : quand passe-t-on sous 80 % ? (Louis, sam. vers 15 h 30)
+
+**Ce qu'on fait :** `30_c_rul.py` : sur les 5 plis communs, pour chaque batterie de test qui passe sous 80 % (126 sur 131) et chaque origine où le dernier CU est encore au-dessus de 80 %, on prédit le SoH sur une grille d'EFC futurs et on lit le premier passage sous 80 %. Erreur = EFC prédit − EFC réel du passage. LightGBM (recette `04_lgbm.py`) comparé à la pente.
+**Pourquoi :** c'est la question d'un avionneur : quand remplacer la batterie ? Le score officiel ne la mesure pas directement.
+**Hypothèse (écrite avant) :** l'erreur sur la date grandit avec la vie restante ; quand il reste moins de 200 EFC, le LightGBM se trompe de moins de 50 EFC, et fait mieux que la pente.
+**Observation :** _en cours_
+
+## C6 — Le genou de vieillissement (Louis, sam. vers 15 h 30)
+
+**Ce qu'on fait :** `31_c_genou.py` : pour chaque batterie avec au moins 6 CU, ajustement d'une courbe en deux droites raccordées sur les points de CU ; genou si la perte au moins double après la cassure (3 CU minimum de chaque côté). Méthode maison, sans code externe. Puis croisement de l'EFC du genou avec les conditions de C3. Figure : `figures/genou.png`, tableau : `figures/genou_par_batterie.csv`.
+**Pourquoi :** le genou est ce qui rend les prévisions lointaines difficiles (C1 : erreur 7,2 au-delà de 800 EFC) ; savoir quand il arrive intéresse directement Daher.
+**Hypothèse (écrite avant) :** la majorité des batteries suivies assez longtemps ont un genou ; il arrive plus tôt au froid et à SoC haut, les mêmes conditions que la perte rapide (C3).
+**Observation :** premier essai faussé : la cassure tombait sur la chute rapide du rodage (52 batteries sur 92 « ralentissaient »). On écarte donc les CU avant 10 % de la durée suivie et on ne garde que les cassures qui accélèrent. Résultat : 59 batteries avec au moins 6 CU, genou net chez 47 (80 %) ; après le genou la perte va 6 fois plus vite (médiane). SoH au genou : 74,8 % en médiane (quartiles 72,8–81,3). EFC du genou : 4f3c 1083, 8ee9 609, ddb3 591 (médianes ; 8ee9 et ddb3 n'ont que 4 et 1 batteries). Spearman avec l'EFC du genou : heures à SoC haut par EFC −0,51 (p < 0,001), jours par EFC −0,38 (p = 0,009), température +0,06 et froid −0,06 (aucun lien).
+**Conclusion :** hypothèse en partie fausse. Le genou est fréquent, et le temps passé à **SoC haut** l'avance nettement. Mais le **froid**, qui accélère la perte moyenne (C3), n'avance pas le genou : deux mécanismes différents. Le genou arrive le plus souvent **après** le seuil de 80 % : la fin de vie usuelle tombe encore dans la phase régulière, plus facile à prévoir. Les erreurs au-delà de 800 EFC (C1) viennent en partie des genoux. Limites : 47 batteries, presque toutes de 4f3c ; seuils (×2, 10 % de rodage) choisis à la main.
+**Question ouverte :** une feature « heures à SoC haut cumulées » plus directe aiderait-elle le LightGBM à anticiper le genou ? (piste pour B)
+
 ## C2 — Transfert vers un domaine jamais vu (Louis, sam. vers 14 h)
 
 **Ce qu'on fait :** `21_c_transfert.py` : LightGBM (recette `04_lgbm.py`) entraîné sur 2 domaines, testé sur le 3e. Figure : `exploration/figures/transfert_domaines.png`.
