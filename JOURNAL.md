@@ -166,6 +166,7 @@ Deux cases sont comparables, et non une seule :
 - **Froid :** ddb3 perd moins vite que 4f3c, mais l'écart n'est pas significatif (p = 0,64, 3 batteries).
 
 **Conclusion :** hypothèse confirmée dans son sens (8ee9 plus rapide que 4f3c en tempéré), mais pas démontrée. À conditions comparables, **aucune différence de vitesse n'est établie entre domaines**, et l'écart observé en tempéré s'explique par l'usage, sans qu'il faille invoquer la cellule. Les cases sont trop petites et les protocoles trop différents pour conclure à une chimie différente. C'est cohérent avec C2 : le modèle garde une partie de son avance sur un domaine jamais vu. À l'oral, dire « pas d'indice net de chimie différente », pas « même chimie ».
+**Réponse des organisateurs (Raphael Le Lain, sam. 17 h 32) :** les trois domaines diffèrent par la **chimie, la capacité et le protocole d'essai** (la forme reste à confirmer). Notre résultat ne veut donc pas dire « même chimie ». Il dit qu'à température comparable, nos petits échantillons ne permettent pas de séparer leurs vitesses de vieillissement. Il confirme aussi que la charge à froid dégrade beaucoup l'état de santé (cohérent avec C3 et C8), et que la résistance interne monte en fin de vie, ce qui serait visible dans les données.
 **Question ouverte :** B7 (le modèle connaissant le domaine) dira si une information propre à la cellule échappe à nos features.
 
 ---
