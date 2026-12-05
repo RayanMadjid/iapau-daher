@@ -31,6 +31,31 @@ Tous les scores : MAE macro par cellule, sur les 5 plis communs (`exploration/fo
 **Conclusion :** pas mieux que le GRU seul en domaine connu, un peu plus robuste en domaine exclu. Rejeté (le LightGBM domine).
 **Question ouverte :** un mélange LightGBM + pente pourrait-il gagner en domaine exclu sans perdre en domaine connu ? (piste pour B)
 
+## C1 — Importance des features et erreur selon l'horizon (Louis, sam. vers 15 h)
+
+**Ce qu'on fait :** `20_c_importance_horizon.py` : LightGBM (recette `04_lgbm.py`) entraîné sur les plis 1 à 4, analysé sur le pli 0. Part de chaque feature dans le gain des arbres, puis erreur par tranche d'horizon (moyenne par batterie, puis par tranche), comparée à la persistance. Figures : `figures/importance_features.png`, `figures/erreur_par_horizon.png`.
+**Pourquoi :** explicabilité pour les équipes métier, et « portée de prévision fiable » pour un avionneur.
+**Hypothèse (écrite avant) :** les vitesses passées (`slope_*`, `drop_lin2`) et l'horizon dominent, l'usage pèse peu ; l'erreur dépasse 5 points au-delà de ~400 EFC.
+**Observation :** part du gain par famille : tendance passée 34,5 % (`drop_lin2` seul 25,7 %), usage 33,3 % (`soc_std` 4,6, `soc_mean` 4,1, froid 3,6, `t_mean` 3,5…), horizon 18,5 % (`h_cu` 12,0), état au dernier CU 13,6 %.
+
+| Horizon (EFC) | 0–50 | 50–100 | 100–200 | 200–400 | 400–800 | > 800 |
+|---|---|---|---|---|---|---|
+| LightGBM | 1,37 | 2,25 | 3,38 | 4,66 | 4,83 | 7,20 |
+| Persistance | 3,94 | 6,25 | 9,04 | 12,57 | 15,79 | 22,60 |
+| Part des paires | 5 % | 5 % | 9 % | 16 % | 22 % | 43 % |
+
+**Conclusion :** hypothèse en partie fausse. La tendance passée domine bien, mais l'usage pèse autant (un tiers), et ce sont les conditions que C3 relie au vieillissement (froid, SoC) : le modèle a appris quelque chose de physique. L'erreur reste sous 5 points jusqu'à 800 EFC, puis monte à 7,2 : **portée de prévision fiable ≈ 800 EFC**. Le LightGBM divise l'erreur de la persistance par environ 3 à tous les horizons. Les horizons > 800 EFC font 43 % des paires : c'est là qu'il reste le plus à gagner. Précaution : l'importance par gain dit ce que le modèle utilise, pas ce qui cause le vieillissement ; des features corrélées (froid, `t_mean`) se partagent le gain.
+**Question ouverte :** que se passe-t-il au-delà de 800 EFC : genou mal anticipé ? (piste pour B : features de courbure, monotonie)
+
+## C3 — Conditions d'usage et vitesse de vieillissement (Louis, sam. vers 15 h)
+
+**Ce qu'on fait :** `22_c_conditions.py` : une ligne par batterie (perte moyenne de SoH par EFC, conditions moyennes), corrélation de Spearman avec la perte, sur toutes les batteries puis dans 4f3c seul. Tableau : `figures/conditions_par_batterie.csv`, figure : `figures/conditions_vs_vitesse.png`.
+**Pourquoi :** relier le modèle à la physique (SEI : chaud et SoC haut ; dépôt de lithium : froid et fort courant).
+**Hypothèse (écrite avant) :** chaleur, SoC haut et fort courant vont avec une perte rapide.
+**Observation :** Spearman avec la perte par EFC (toutes | 4f3c seul) : froid +0,50 | +0,50 ; température moyenne −0,49 | −0,44 ; SoC moyen +0,46 | +0,56 ; heures à SoC haut +0,43 | +0,41 ; heures chaudes −0,41 | −0,41 ; part de repos +0,39 | +0,53 ; fort courant +0,16 | +0,23 ; i_rms +0,09 | +0,17. Les liens tiennent dans 4f3c seul : ce n'est pas un effet de domaine. 4f3c est testé à 5 paliers de température (≈ 0, 10, 20, 30, 40 °C). Température et SoC sont quasi indépendants (+0,13 dans 4f3c) : deux effets séparés.
+**Conclusion :** hypothèse en partie fausse. Le SoC haut accélère bien le vieillissement (cohérent avec la SEI), mais c'est le **froid**, pas le chaud, qui va avec une perte rapide (cohérent avec le dépôt de lithium). Le courant pèse peu. La part de repos accélère la perte par EFC : une batterie qui se repose vieillit aussi au calendrier, et la perte compte par cycle (lien en partie dû au froid : +0,46 entre repos et froid). Précaution pour l'oral : corrélation n'est pas cause, et les conditions ont été choisies par les expérimentateurs.
+**Question ouverte :** C1 montre que le LightGBM s'en sert déjà (un tiers du gain pour l'usage). Reste à savoir si ces features physiques l'aident en domaine jamais vu, ou si elles l'y gênent (piste pour B : retirer l'usage et refaire C2).
+
 ## C2 — Transfert vers un domaine jamais vu (Louis, sam. vers 14 h)
 
 **Ce qu'on fait :** `21_c_transfert.py` : LightGBM (recette `04_lgbm.py`) entraîné sur 2 domaines, testé sur le 3e. Figure : `exploration/figures/transfert_domaines.png`.
