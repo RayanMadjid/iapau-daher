@@ -61,7 +61,19 @@ Tous les scores : MAE macro par cellule, sur les 5 plis communs (`exploration/fo
 **Ce qu'on fait :** `30_c_rul.py` : sur les 5 plis communs, pour chaque batterie de test qui passe sous 80 % (126 sur 131) et chaque origine où le dernier CU est encore au-dessus de 80 %, on prédit le SoH sur une grille d'EFC futurs et on lit le premier passage sous 80 %. Erreur = EFC prédit − EFC réel du passage. LightGBM (recette `04_lgbm.py`) comparé à la pente.
 **Pourquoi :** c'est la question d'un avionneur : quand remplacer la batterie ? Le score officiel ne la mesure pas directement.
 **Hypothèse (écrite avant) :** l'erreur sur la date grandit avec la vie restante ; quand il reste moins de 200 EFC, le LightGBM se trompe de moins de 50 EFC, et fait mieux que la pente.
-**Observation :** _en cours_
+**Observation :** 126 batteries, 10 340 origines. Erreur sur la date du passage à 80 % (médiane des batteries, en EFC) :
+
+| Vie restante réelle | < 100 | 100–200 | 200–400 | 400–800 | > 800 |
+|---|---|---|---|---|---|
+| LightGBM | 25 | 51 | 80 | 125 | 253 |
+| Pente | 43 | 114 | 235 | 363 | 466 |
+| Biais LightGBM (+ = annonce trop tard) | +8 | +15 | −1 | −44 | −167 |
+| Biais pente | +16 | +60 | +111 | +215 | +209 |
+| LightGBM en retard de plus de 50 EFC | 17 % | 32 % | 29 % | 27 % | 18 % |
+
+**Conclusion :** hypothèse presque confirmée : l'erreur grandit avec l'échéance, le LightGBM fait 2 à 3 fois mieux que la pente, et se trompe de 25 EFC quand il reste moins de 100 EFC (51 entre 100 et 200, un peu au-dessus des 50 prévus). En relatif, l'erreur tombe à environ 20–30 % de la vie restante dès 200 EFC. Point clé pour un avionneur : loin de l'échéance, le LightGBM annonce la fin de vie **trop tôt** (prudent) ; la pente l'annonce **trop tard** (dangereux), à cause de son amortissement. Près de l'échéance, le LightGBM est légèrement en retard (+8 à +15 EFC) : il faudrait une marge de sécurité. Limite : 110 batteries sur 126 viennent de 4f3c.
+**Marge de sécurité (calcul complémentaire) :** pour que 95 % des alertes n'arrivent pas trop tard, il faut ne retenir qu'une fraction de la vie restante prédite : 0,36 quand le modèle prédit moins de 200 EFC, 0,41 entre 200 et 400, 0,51–0,55 au-delà (0,44 toutes origines confondues). Le prix : en médiane, on remplacerait la batterie avec 58 % de sa vie utile restante encore disponible.
+**Question ouverte :** cette marge est large parce que quelques batteries s'effondrent brutalement (genou, C6) ; un modèle qui anticipe le genou la réduirait (piste pour B).
 
 ## C6 — Le genou de vieillissement (Louis, sam. vers 15 h 30)
 
