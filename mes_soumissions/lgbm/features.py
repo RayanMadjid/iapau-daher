@@ -6,7 +6,8 @@ WINDOW = 32  # nombre de cycles récents qui décrivent les conditions d'usage
 USAGE = ["t_mean", "t_max", "soc_mean", "soc_std", "i_rms", "rest_fraction", "duration_hours", "v_mean"]
 CUMUL = ["high_soc_hours_cumulative", "hot_hours_cumulative",
          "cold_hours_cumulative", "high_c_rate_hours_cumulative"]
-
+EA_SUR_R = 50000 / 8.314  # énergie d'activation typique de la SEI (~50 kJ/mol) divisée par R
+T_REF = 298.15            # 25 °C, en kelvins
 
 def cu_points(history):
     """Retrouve tous les CU passés à partir des colonnes EFC_last_cu / soh_last_cu."""
@@ -46,6 +47,12 @@ def origin_features(history):
         f[f"{c}_recent"] = float(pd.to_numeric(recent[c], errors="coerce").mean())
     for c in CUMUL:
         f[f"{c}_per_efc"] = float(last[c]) / max(efc, 1.0)
+    soc, dsoc = f["soc_mean_recent"], f["soc_std_recent"]
+    f["soc_haut_est"] = soc + 2 * dsoc  # haut de la fenêtre : cathode NMC + SEI
+    f["soc_bas_est"] = soc - 2 * dsoc   # bas de la fenêtre : silicium de l'anode
+    arrhenius = np.exp(-EA_SUR_R * (1 / (f["t_mean_recent"] + 273.15) - 1 / T_REF))
+    f["stress_sei"] = arrhenius * max(f["soc_haut_est"], 0.0)                       # chaud ET chargé
+    f["stress_plating"] = f["cold_hours_cumulative_per_efc"] * f["i_rms_recent"]  # froid ET courant
     return f
 
 

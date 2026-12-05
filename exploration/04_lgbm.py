@@ -8,7 +8,7 @@ from validation import ROOT, FEATURES, load_train, make_folds, cross_validate, r
 sys.path.insert(0, str(ROOT / "mes_soumissions" / "lgbm"))
 from features import origin_features, pair_features
 
-ORIGIN_STRIDE = 16  # une origine toutes les 16 lignes (le serveur : 8) pour aller plus vite
+ORIGIN_STRIDE = 8
 TARGET_STRIDE = 8   # comme le serveur
 N_TREES = 400
 PARAMS = dict(objective="l1", learning_rate=0.05, num_leaves=31, min_child_samples=200,
