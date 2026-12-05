@@ -13,7 +13,7 @@ il ne dépend que de numpy et pandas.
 import numpy as np
 import pandas as pd
 
-# Réglage retenu avec pente_reglage.py (MAE macro ≈ 5,66 sur les 5 plis, plateau 5,64–5,73).
+# Réglage retenu avec 24_c_pente_reglage.py (MAE macro ≈ 5,66 sur les 5 plis, plateau 5,64–5,73).
 DEFAULTS = {
     "prior_rate": 0.037,  # vitesse typique (points de SoH par EFC), recalculée par fit()
     "n_last": 2,          # pente entre les 2 derniers CU : la vitesse récente compte le plus

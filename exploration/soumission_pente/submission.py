@@ -1,7 +1,7 @@
 """Soumission « pente par batterie » : extrapolation amortie de la vitesse de perte mesurée aux CU.
 
 Fichiers du dossier :
-- pente.py      : le modèle (copie de exploration/pente.py, faite par train_pente.py) ;
+- pente.py      : le modèle (copie de exploration/pente.py, faite par exploration/28_c_pente_soumission.py) ;
 - weights.json  : les paramètres appris sur le train (vitesse typique + réglages) ;
 - requirements.txt : numpy et pandas uniquement.
 """

@@ -2,7 +2,7 @@
 
 Même calcul que validation.score (origine toutes les 8 lignes, cibles toutes les 8 lignes,
 MAE moyennée par cellule), mais vectorisé pour tester beaucoup de réglages en quelques secondes.
-Le score final du réglage retenu est revérifié avec validation.score dans pente_validation.py.
+Le score final du réglage retenu est revérifié avec validation.score dans 25_c_pente_validation.py.
 """
 import itertools
 

@@ -9,7 +9,7 @@ Protocole :
   Le test, lui, ne change pas : toujours les mêmes batteries, le même calcul que le serveur.
 Le point 100 % est le score déjà mesuré : LightGBM 2,984, pente 5,660.
 
-Dépend de mes_soumissions/lgbm/features.py (Kaouthar). Résultats détaillés : exploration/efficacite_resultats.csv.
+Dépend de mes_soumissions/lgbm/features.py (Kaouthar). Résultats détaillés : exploration/figures/efficacite_donnees_par_batterie.csv (graphique : 29_c_figures.py).
 
 Résultats (samedi 5 décembre, MAE macro, moyenne de 3 tirages [min-max]) :
   batteries   LightGBM             pente
@@ -42,7 +42,7 @@ PARAMS = dict(objective="l1", learning_rate=0.05, num_leaves=31, min_child_sampl
 
 FRACTIONS = [0.10, 0.25, 0.50]
 SEEDS = [0, 1, 2]
-FULL = {"lightgbm": 2.984, "pente": 5.660}  # 100 % des batteries, mesuré avec 04_lgbm.py et pente_validation.py
+FULL = {"lightgbm": 2.984, "pente": 5.660}  # 100 % des batteries, mesuré avec 04_lgbm.py et 25_c_pente_validation.py
 
 
 def build_pairs(train):
@@ -114,7 +114,7 @@ if __name__ == "__main__":
     print(f"{len(jobs)} entraînements (5 plis x {len(FRACTIONS)} fractions x {len(SEEDS)} tirages)", flush=True)
     parts = Parallel(n_jobs=5, verbose=5)(delayed(run)(*j) for j in jobs)
     res = pd.concat(parts, ignore_index=True)
-    res.to_csv(ROOT / "exploration" / "efficacite_resultats.csv", index=False)
+    res.to_csv(ROOT / "exploration" / "figures" / "efficacite_donnees_par_batterie.csv", index=False)
 
     # Un score par (modèle, fraction, tirage) = moyenne sur les 131 batteries ; puis moyenne et écart entre tirages.
     per_seed = res.groupby(["model", "frac", "seed"])["mae"].mean()

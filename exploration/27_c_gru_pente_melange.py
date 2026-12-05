@@ -4,11 +4,13 @@ Le GRU (4,59) bat la pente (5,66) en moyenne, mais pas sur tous les domaines :
 GRU 4f3c 4,50 | 8ee9 4,75 | ddb3 5,57 — pente 4f3c 5,81 | 8ee9 4,43 | ddb3 4,65.
 Deux questions : le GRU généralise-t-il à un domaine inconnu ? Le mélange des deux fait-il mieux ?
 """
+import importlib
+
 import pente
-from gru_validation import fit_gru, gru  # sa validation ne se lance pas à l'import
 from validation import load_train, make_folds, cross_validate, report
 
-predict_gru = gru.predict
+gru_c = importlib.import_module("26_c_gru")  # sa validation ne se lance pas à l'import
+fit_gru, predict_gru = gru_c.fit_gru, gru_c.gru.predict
 
 W_GRU = 0.5
 
