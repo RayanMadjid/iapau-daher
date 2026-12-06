@@ -425,3 +425,10 @@ Par domaine (graine 0) : 4f3c 2,71 | 8ee9 3,74 | ddb3 3,42.
 **Hypothèse (écrite avant) :** petit gain, surtout aux longs horizons.
 **Observation :** 5 plis 2,822 (4f3c 2,71 | 8ee9 3,72 | ddb3 3,60), contre 2,810. Domaine exclu : 4f3c 7,45 | 8ee9 4,69 | ddb3 4,33, soit 7,085 en moyenne par batterie, contre 6,664 (comparaison à confirmer par le contrôle, voir ci-dessous).
 **Conclusion :** rejeté. Aucun gain en domaine connu. Hypothèse : la tension moyenne d'un résumé mélange charge et décharge, et l'effet de la résistance s'y compense ; le signal est noyé, comme pour la résistance approchée de C9. Une mesure à SoC et courant fixés (un repos, ou un pulse) serait plus parlante : c'est ce que font les vraies mesures d'impédance du KIT.
+## B17 — Apprendre la vitesse de baisse au lieu de la baisse ( dim. vers 11 h)
+
+**Ce qu'on fait :** `49_k_cible_vitesse.py` : la cible devient la baisse divisée par l'horizon depuis le dernier CU (points/EFC) ; la prédiction est la vitesse prédite multipliée par l'horizon. Poids multipliés par l'horizon, pour que l'erreur optimisée reste la MAE sur le SoH.
+**Pourquoi :** les plus grosses erreurs sont aux longs horizons (C1), et les arbres n'extrapolent pas ; multiplier une vitesse par l'horizon devait extrapoler naturellement.
+**Hypothèse (écrite avant) :** gain sur les 5 plis et meilleur transfert.
+**Observation (même banc que le contrôle) :** 5 plis 3,078 (4f3c 2,86 | 8ee9 4,27 | ddb3 4,89), contre 2,810. Domaine exclu 4f3c 9,70 | 8ee9 4,44 | ddb3 6,90, soit 9,248 en moyenne par batterie, contre 6,664.
+**Conclusion :** rejeté, nettement. Multiplier par l'horizon amplifie la moindre erreur de vitesse aux longs horizons, et l'effondrement est spectaculaire sur un domaine inconnu. Avec la baisse comme cible, LightGBM reste borné par ce qu'il a observé : l'absence d'extrapolation est un garde-fou, pas un défaut. Même constat que la pente sans amortissement (8,07) et que B15 : forcer l'extrapolation dégrade le transfert.

@@ -4,3 +4,4 @@ evaluation_runs/
 __pycache__/
 *.pyc
 soumission_lgbm.zip
+resultats_b17.txt
