@@ -1,0 +1,6 @@
+# Dépendances de la démo (en plus de celles de la soumission)
+numpy
+pandas
+lightgbm==4.7.0
+streamlit==1.68.0
+altair
