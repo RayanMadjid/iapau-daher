@@ -423,8 +423,25 @@ Par domaine (graine 0) : 4f3c 2,71 | 8ee9 3,74 | ddb3 3,42.
 **Ce qu'on fait :** `47_k_tension_soc.py` apprend pour chaque batterie sa relation tension = f(SoC) en début de vie (20 à 120 EFC), puis mesure l'écart de la tension récente à cette relation (`v_ecart_soc`) et son évolution sur 32 cycles (`v_ecart_tendance`). Grandeurs relatives à la batterie, indépendantes de la chimie.
 **Pourquoi :** Mathilde Motard : « regarder la tension peut donner une indication sur l'effondrement ».
 **Hypothèse (écrite avant) :** petit gain, surtout aux longs horizons.
-**Observation :** 5 plis 2,822 (4f3c 2,71 | 8ee9 3,72 | ddb3 3,60), contre 2,810. Domaine exclu : 4f3c 7,45 | 8ee9 4,69 | ddb3 4,33, soit 7,085 en moyenne par batterie, contre 6,664 (comparaison à confirmer par le contrôle, voir ci-dessous).
+**Observation :** 5 plis 2,822 (4f3c 2,71 | 8ee9 3,72 | ddb3 3,60), contre 2,810. Domaine exclu : 4f3c 7,45 | 8ee9 4,69 | ddb3 4,33, soit 7,085 en moyenne par batterie, contre 6,664 (confirmé par le contrôle : la référence redonne 6,664 dans le même banc).
 **Conclusion :** rejeté. Aucun gain en domaine connu. Hypothèse : la tension moyenne d'un résumé mélange charge et décharge, et l'effet de la résistance s'y compense ; le signal est noyé, comme pour la résistance approchée de C9. Une mesure à SoC et courant fixés (un repos, ou un pulse) serait plus parlante : c'est ce que font les vraies mesures d'impédance du KIT.
+
+## Contrôle du banc d'essai ( dim. vers 10 h 40)
+
+**Ce qu'on fait :** `48_k_controle_banc.py` passe la référence B14, sans aucune modification, dans le banc `banc.py` (5 plis + chaque domaine exclu à tour de rôle).
+**Pourquoi :** B15 et B16 dégradaient tous deux le transfert d'environ un demi-point. Sans contrôle, on ne pouvait pas exclure une différence de protocole entre notre banc et les scripts de Rayan.
+**Hypothèse (écrite avant) :** 2,810 sur 5 plis ; environ 6,66 en domaine exclu si le banc est fidèle.
+**Observation :** 5 plis 2,810 (4f3c 2,71 | 8ee9 3,74 | ddb3 3,42). Domaine exclu 4f3c 7,01 | 8ee9 4,54 | ddb3 3,93, soit 6,664 en moyenne par batterie. Identique au journal, au millième.
+**Conclusion :** le banc est fidèle. Les dégradations du transfert de B15 (+0,58) et de B16 (+0,42) sont réelles, et touchent les trois domaines :
+
+| Domaine exclu | Contrôle B14 | B15 courbe physique | B16 tension à SoC égal |
+|---|---|---|---|
+| 4f3c | 7,01 | 7,64 | 7,45 |
+| 8ee9 | 4,54 | 4,84 | 4,69 |
+| ddb3 | 3,93 | 4,12 | 4,33 |
+| Moyenne par batterie | 6,664 | 7,24 | 7,085 |
+
+**Note de méthode :** le transfert se calcule en moyenne **par batterie** (chaque batterie pèse autant, comme le score), pas en moyenne des trois domaines. Un premier calcul de B15 en moyenne de domaines (5,53) n'était pas comparable à la référence ; `banc.py` a été corrigé.
 ## B17 — Apprendre la vitesse de baisse au lieu de la baisse ( dim. vers 11 h)
 
 **Ce qu'on fait :** `49_k_cible_vitesse.py` : la cible devient la baisse divisée par l'horizon depuis le dernier CU (points/EFC) ; la prédiction est la vitesse prédite multipliée par l'horizon. Poids multipliés par l'horizon, pour que l'erreur optimisée reste la MAE sur le SoH.

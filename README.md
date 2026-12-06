@@ -11,6 +11,8 @@
 | **Soumission n°1 — serveur, 70 batteries inconnues** | **2,438** |
 | Soumission n°2 — validation 5 plis (serveur : en attente) | 2,810 |
 
+Ce README tient lieu de **note de soumission** : instructions (§2), étapes d'entraînement et rôle des fichiers (§3 et §4), méthode et résultats de validation (§5), limites (§6). Le détail de chaque expérience est dans [`JOURNAL.md`](JOURNAL.md).
+
 ---
 
 ## 1. Le problème
@@ -52,7 +54,14 @@ Toutes les commandes se lancent **depuis la racine du dépôt**.
 | **Modèle final (131 batteries)** | `python exploration/05_entrainer_final.py` | `model.txt` à 32 features | 2 min |
 
 ⚠️ Toujours relancer `05_entrainer_final.py` **sans option** après un test sur le faux serveur : sinon `model.txt` est le modèle de test, qui n'a pas vu le pli 0.
+### Lancer la démo
 
+```bash
+python -m pip install -r demo/requirements.txt
+python -m streamlit run demo/app.py
+```
+
+Le modèle de la démo (`demo/model_sans_pli4.txt`) n'a pas vu les batteries du pli 4 : la prévision affichée est honnête. Si `features.py` change, il faut le ré-entraîner avec `python demo/entrainer_demo.py`, sinon la démo plante.
 ### Préparer l'envoi
 
 ```powershell
@@ -111,6 +120,9 @@ Le zip doit contenir exactement `features.py`, `model.txt`, `requirements.txt` e
 | `mes_soumissions/persistance/` | Soumission de secours « persistance » |
 | `JOURNAL.md` | Chaque expérience : question, hypothèse écrite avant, observation, conclusion |
 | `submissions/`, `train_*.py`, `evaluate_*.py`, `schema.json` | Fichiers fournis par les organisateurs |
+| `demo/` | Démo live Streamlit de l'oral : une batterie jamais vue (pli 4), prévue check-up par check-up avec le `predict()` de la soumission n°2 (Rayan) |
+| `roadmap.md` | Les étapes du projet expliquées pas à pas : ce que fait chaque script, pourquoi, ce qu'on en a conclu |
+| `CAHIER_DES_CHARGES.md`, `GLOSSAIRE.md` | Le cahier des charges de l'équipe et les définitions (SoH, EFC, CU…) |
 
 ---
 
@@ -126,7 +138,6 @@ Les règles qui ont guidé les décisions :
 4. **Précision et transfert** : une version n'est gardée que si elle gagne sur les 5 plis **et** ne se dégrade pas sur les domaines exclus.
 5. **Pas de fuite** : seul ce qui était mesuré avant l'origine sert d'entrée.
 
-### Ce que nos expériences ont montré :
 
 ### Ce qu'on a gardé, ce qu'on a rejeté, et pourquoi
 
