@@ -410,3 +410,18 @@ Par domaine (graine 0) : 4f3c 2,71 | 8ee9 3,74 | ddb3 3,42.
 - Ça appuie physiquement l'ajout de la résistance relative (B11) dans la soumission n°2.
 - Nuance à préparer : notre résistance approchée (v_std / i_std, C9) suit l'usure mais n'annonce pas clairement le genou. Ce n'est pas une contradiction : c'est un indicateur indirect et bruité, pas une vraie mesure de résistance.
 - Piste « avec plus de temps » : des features de tension plus fines pour détecter l'approche du genou.
+## B15 — Courbe physique calée sur chaque batterie (dim. vers 9 h 40)
+
+**Ce qu'on fait :** `46_k_courbe_physique.py` ajoute à B14 une loi a·√EFC + b·EFC ajustée sur les CU passés de chaque batterie (a, b ≥ 0, moindres carrés positifs), et la baisse qu'elle prévoit à l'horizon (`drop_phys`).
+**Pourquoi :** la croissance de la SEI suit à peu près une racine du temps ; cette loi devait guider les longs horizons et expliquer l'amortissement ajouté à la main dans la pente de C.
+**Hypothèse (écrite avant) :** gain sur les 5 plis et meilleur transfert.
+**Observation :** 5 plis 2,812 (4f3c 2,70 | 8ee9 3,70 | ddb3 3,58), contre 2,810. Domaine exclu : 4f3c 7,64 | 8ee9 4,84 | ddb3 4,12, soit 7,24 en moyenne par batterie, contre 6,66.
+**Conclusion :** rejeté. Aucun gain en domaine connu (LightGBM retrouve déjà la forme avec les vitesses et `drop_lin2`) et un transfert nettement dégradé sur les trois domaines. Hypothèse : les paramètres a et b dépendent de la chimie et du protocole, et les seuils appris ne se transfèrent pas. Même constat que B13 : ce qui se transfère, ce sont les grandeurs relatives à la batterie elle-même.
+**Note de méthode :** un premier calcul du transfert en moyenne de domaines (5,53) n'était pas comparable à la référence, calculée en moyenne de batteries ; corrigé dans `banc.py`.
+## B16 — Tension à SoC égal ( dim. vers 10 h)
+
+**Ce qu'on fait :** `47_k_tension_soc.py` apprend pour chaque batterie sa relation tension = f(SoC) en début de vie (20 à 120 EFC), puis mesure l'écart de la tension récente à cette relation (`v_ecart_soc`) et son évolution sur 32 cycles (`v_ecart_tendance`). Grandeurs relatives à la batterie, indépendantes de la chimie.
+**Pourquoi :** Mathilde Motard : « regarder la tension peut donner une indication sur l'effondrement ».
+**Hypothèse (écrite avant) :** petit gain, surtout aux longs horizons.
+**Observation :** 5 plis 2,822 (4f3c 2,71 | 8ee9 3,72 | ddb3 3,60), contre 2,810. Domaine exclu : 4f3c 7,45 | 8ee9 4,69 | ddb3 4,33, soit 7,085 en moyenne par batterie, contre 6,664 (comparaison à confirmer par le contrôle, voir ci-dessous).
+**Conclusion :** rejeté. Aucun gain en domaine connu. Hypothèse : la tension moyenne d'un résumé mélange charge et décharge, et l'effet de la résistance s'y compense ; le signal est noyé, comme pour la résistance approchée de C9. Une mesure à SoC et courant fixés (un repos, ou un pulse) serait plus parlante : c'est ce que font les vraies mesures d'impédance du KIT.

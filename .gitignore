@@ -3,3 +3,4 @@ local_test/
 evaluation_runs/
 __pycache__/
 *.pyc
+soumission_lgbm.zip
