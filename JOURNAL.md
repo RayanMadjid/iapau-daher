@@ -387,3 +387,26 @@ Par domaine (graine 0) : 4f3c 2,71 | 8ee9 3,74 | ddb3 3,42.
 - `python exploration/04_lgbm.py` sur le code intégré : **2,810** | 4f3c 2,71 | 8ee9 3,74 | ddb3 3,42 (identique à l'expérience).
 - Test honnête (modèle sans le pli 0, script officiel, Python 3.14 vierge) : **3,366**, contre 3,51 pour le premier LightGBM. Statut ok, 10,6 s d'inférence.
 - Modèle final entraîné sur les 131 batteries (2,13 millions de paires, 32 features), testé dans un Python vierge : statut ok.
+
+## Retour serveur — soumission n°1 et réponse des organisateurs (sam. soir)
+
+**Score officiel de la soumission n°1** (`cesi_maker_samedi`, LightGBM B6 + B3 entraîné sur 131 batteries) :
+
+| Statut | MAE macro par cellule | Inférence | Origines | Paires | Cellules |
+|---|---|---|---|---|---|
+| ok | **2,438** | 43,2 s | 9 396 | 1 021 594 | 70 |
+
+**Lecture :**
+- Ce score n'est pas comparable à notre validation croisée (2,838) : les 70 cellules du serveur sont un autre échantillon, qu'on n'a jamais vu. Notre faux serveur (3,37–3,51) était plutôt pessimiste.
+- Le gain de la soumission n°2 en validation (−0,03) reste dans l'ordre du bruit de graine (±0,02). On ne promet donc pas de chiffre serveur : on dit « gain régulier en validation, pas de dégradation sur domaine jamais vu ».
+- 43 s d'inférence pour 9 396 origines : argument pour la partie sobriété.
+
+**Réponse des organisateurs (discussion sur la résistance et l'effondrement) :**
+- En fin de vie, la capacité est souvent plus de 20 % sous sa valeur initiale (critère classique : SoH ≈ 80 %).
+- La résistance interne tend à augmenter avant l'effondrement, et la tension peut renseigner sur un effondrement à venir.
+- Le document sur les batteries Li-ion fourni répondrait à une bonne partie des questions de Daher.
+
+**Ce qu'on en retient pour l'oral :**
+- Ça appuie physiquement l'ajout de la résistance relative (B11) dans la soumission n°2.
+- Nuance à préparer : notre résistance approchée (v_std / i_std, C9) suit l'usure mais n'annonce pas clairement le genou. Ce n'est pas une contradiction : c'est un indicateur indirect et bruité, pas une vraie mesure de résistance.
+- Piste « avec plus de temps » : des features de tension plus fines pour détecter l'approche du genou.
