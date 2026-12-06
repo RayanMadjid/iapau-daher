@@ -160,6 +160,7 @@ Critère commun : une idée est gardée si elle fait baisser l'erreur sur les 5 
 | B7 : donner le domaine au modèle | 2,988 | Aucun gain, et impossible sur le serveur. Résultat précieux : le modèle s'appuie sur des mécanismes, pas sur l'identité de la cellule |
 | B15 : courbe physique √EFC + EFC | 2,812 | Aucun gain ; transfert dégradé (paramètres dépendants de la chimie) |
 | B16 : tension à SoC égal | 2,822 | Aucun gain ; transfert dégradé (signal noyé dans des résumés qui mélangent charge et décharge) |
+| B17 : apprendre la vitesse de baisse (× horizon) | 3,078 | Forcer l'extrapolation amplifie les erreurs aux longs horizons ; transfert effondré (9,25). L'absence d'extrapolation des arbres est un garde-fou |
 | Résistance en ohms (valeur absolue) | — | Dépend de la taille de la cellule ; remplacée par une valeur relative |
 | Supprimer les lignes « anormales » | — | Expliquées, et le modèle doit rester robuste aux mêmes cas sur le serveur |
 
