@@ -126,8 +126,8 @@ def aller(sens):
 
 
 c1, c2, c3 = st.columns([1.2, 5, 1.2])
-c1.button("◀ check-up préc.", on_click=aller, args=(-1,), use_container_width=True)
-c3.button("check-up suiv. ▶", on_click=aller, args=(1,), use_container_width=True)
+c1.button("◀ check-up préc.", on_click=aller, args=(-1,), width="stretch")
+c3.button("check-up suiv. ▶", on_click=aller, args=(1,), width="stretch")
 o = c2.slider("Aujourd'hui (ligne de l'historique)", 0, len(cell) - 2, key=cle,
               help="Le modèle ne voit que l'historique jusqu'à cette ligne.")
 
@@ -200,7 +200,7 @@ seuil = alt.Chart(pd.DataFrame({"y": [SEUIL]})).mark_rule(color="#f87171", strok
 auj = alt.Chart(pd.DataFrame({"x": [efc[o]], "t": ["aujourd'hui"]}))
 aujourdhui = auj.mark_rule(color="#e5e7eb", strokeWidth=1.5).encode(x="x:Q") + \
     auj.mark_text(dy=-8, color="#e5e7eb", align="left", dx=4).encode(x="x:Q", y=alt.value(12), text="t:N")
-st.altair_chart((lignes + seuil + aujourdhui).properties(height=460), use_container_width=True)
+st.altair_chart((lignes + seuil + aujourdhui).properties(height=460), width="stretch")
 
 st.caption(f"Avant « aujourd'hui », le modèle ne connaît que les check-ups (escalier). "
            f"La vraie courbe n'est jamais donnée au modèle : elle sert seulement à vérifier. "
