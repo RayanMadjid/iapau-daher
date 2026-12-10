@@ -62,6 +62,9 @@ python -m streamlit run demo/app.py
 ```
 
 Le modèle de la démo (`demo/model_sans_pli4.txt`) n'a pas vu les batteries du pli 4 : la prévision affichée est honnête. Si `features.py` change, il faut le ré-entraîner avec `python demo/entrainer_demo.py`, sinon la démo plante.
+
+**En ligne** : déployée sur Streamlit Community Cloud (dépôt `RayanMadjid/iapau-daher`, branche `main`, fichier `demo/app.py`, Python 3.12). Le thème sombre vient de `.streamlit/config.toml`.
+
 ### Préparer l'envoi
 
 ```powershell
